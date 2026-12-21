@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#120f35">
+<title>Pek Tugasan 2027 [SMK BANDAR PUTRA SEGAMAT]</title>
+<meta name="claude:search" content="A trading-card style pack opener for a school's 2027 duty assignments. A teacher enters a four-digit PIN, tears open a glossy green foil pack by swiping, and reveals illustrated duty cards one by one with rarity tiers from Common to Mythic, then sees them in a collection grid. Dark starry purple background with gold accents, in Malay.">
+<link rel="icon" href="img/logo-192.png">
+<link rel="apple-touch-icon" href="img/logo-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/900.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/800.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bintang" aria-hidden="true"></canvas>
+<div class="awan" aria-hidden="true"></div>
+<canvas id="zarah" aria-hidden="true"></canvas>
+
+<div id="app">
+  <header class="atas">
+    <img src="img/logo.png" alt="Logo SMK Bandar Putra" class="atas-logo">
+    <div class="atas-nama"><b>SMK Bandar Putra</b><span>Buku Pengurusan 2027</span></div>
+    <button class="bulat" id="btnBunyi" aria-label="Bunyi">
+      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="gelombang" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="senyap" d="M16 9l6 6M22 9l-6 6"/></svg>
+    </button>
+    <button class="bulat" id="btnBantuan" aria-label="Bantuan">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6" class="isi"/></svg>
+    </button>
+    <button class="bulat" id="btnKeluar" aria-label="Keluar" hidden>
+      <svg viewBox="0 0 24 24"><path d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M14 8l4 4-4 4M18 12H9"/></svg>
+    </button>
+  </header>
+
+  <!-- 1. PIN -->
+  <section class="skrin aktif" id="skrinPin">
+    <div class="pek-kecil-wrap"><div class="orbit"></div><div class="pek pek-kecil" data-pek></div></div>
+    <h1 class="tajuk-besar">Pek Tugasan<span>✦ 2027 ✦</span></h1>
+    <p class="arahan">Masukkan <b>4 digit terakhir IC</b> cikgu</p>
+    <form id="borangPin" autocomplete="off">
+      <div class="kotak-pin">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 1">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4">
+      </div>
+      <p class="ralat" id="ralatPin" role="alert"></p>
+      <button class="btn-emas" type="submit"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Buka pek saya</button>
+    </form>
+    <div class="legenda">
+      <div class="legenda-tajuk">✦ Tahap kad ✦</div>
+      <div class="legenda-senarai" id="legenda"></div>
+    </div>
+  </section>
+
+  <!-- pilih nama jika PIN dikongsi -->
+  <section class="skrin" id="skrinPilih">
+    <h2 class="tajuk-sederhana">Pilih nama cikgu</h2>
+    <p class="arahan">PIN ini dikongsi oleh lebih daripada seorang guru.</p>
+    <div id="senaraiPilih" class="senarai-pilih"></div>
+    <button class="btn-teks" data-kembali>← Kembali</button>
+  </section>
+
+  <!-- 2. PEK -->
+  <section class="skrin" id="skrinPek">
+    <p class="nama-guru" id="namaGuru"></p>
+    <p class="jawatan-guru" id="jawatanGuru"></p>
+    <div class="pek-wrap" id="pekWrap">
+      <div class="orbit"></div>
+      <div class="pek pek-besar" id="pekBesar" data-pek></div>
+    </div>
+    <button class="btn-emas" id="btnKoyak"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Koyak pek</button>
+    <p class="petunjuk">Atau leret jari merentasi pek</p>
+  </section>
+
+  <!-- 3. KAD -->
+  <section class="skrin" id="skrinKad">
+    <div class="kiraan" id="kiraan"></div>
+    <div class="label-tahap" id="labelTahap"></div>
+    <div class="pentas" id="pentas"></div>
+    <button class="btn-emas" id="btnSeterusnya">Kad seterusnya <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="petunjuk">Ketik kad atau leret ke kiri · <button class="btn-teks kecil" id="btnLangkau">Langkau ke koleksi</button></p>
+  </section>
+
+  <!-- 4. KOLEKSI -->
+  <section class="skrin" id="skrinKoleksi">
+    <h2 class="tajuk-koleksi">Koleksi Tugasan</h2>
+    <p class="nama-koleksi" id="namaKoleksi"></p>
+    <div class="ringkasan" id="ringkasan"></div>
+    <div class="grid-koleksi" id="gridKoleksi"></div>
+    <div class="aksi-koleksi">
+      <button class="btn-teks" id="btnUlang">↺ Buka pek semula</button>
+      <button class="btn-teks" id="btnKeluar2">Keluar</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modalKad" hidden><div class="modal-isi" id="modalKadIsi"></div><p class="petunjuk">Ketik di mana-mana untuk tutup</p></div>
+<div class="modal" id="modalBantuan" hidden>
+  <div class="kotak-bantuan">
+    <h3>Cara guna</h3>
+    <ol>
+      <li>Masukkan 4 digit terakhir nombor IC cikgu.</li>
+      <li>Leret jari merentasi pek untuk mengoyaknya, atau tekan <b>Koyak pek</b>.</li>
+      <li>Kad keluar satu demi satu. Ketik kad atau leret ke kiri untuk kad seterusnya.</li>
+      <li>Selepas kad terakhir, semua tugasan cikgu tersusun dalam koleksi. Ketik kad untuk lihat besar.</li>
+    </ol>
+    <p class="kecil-teks">PIN tidak dihantar ke mana-mana. Ia ditukar kepada kod hash dalam telefon cikgu dan dipadankan secara setempat.</p>
+    <button class="btn-emas kecil" data-tutup>Faham</button>
+  </div>
+</div>
+
+<script src="data/kad.js"></script>
+<script src="data/pin.js"></script>
+<script src="ilustrasi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
