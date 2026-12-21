@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penjana PIN – Pek Tugasan 2027</title><meta name="robots" content="noindex">
+<style>
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;background:#f4f2fb;color:#1d1a3a}
+main{max-width:760px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}.nota{background:#fff7e0;border:1px solid #f1d58a;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin:14px 0;font-size:14px}
+td,th{padding:7px 10px;border-bottom:1px solid #eee;text-align:left}th{background:#2c2f6e;color:#fff;position:sticky;top:0}
+td input{width:150px;padding:7px 9px;border:1px solid #c9c4e6;border-radius:7px;font:inherit;letter-spacing:1px}
+td input.ok{border-color:#2bb673;background:#effbf4}td input.salah{border-color:#e8243f;background:#fff0f2}
+.j{color:#6b6790;font-size:12.5px}
+button{background:linear-gradient(#ffe7a0,#e9a630);border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer}
+textarea{width:100%;min-height:90px;border:1px solid #c9c4e6;border-radius:8px;padding:8px;font:13px monospace;box-sizing:border-box}
+.baris{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#hasil{white-space:pre-wrap;font-size:14px;background:#fff;border-radius:10px;padding:12px;display:none}
+#kotakHasil{display:none;background:#fff;border:2px solid #2bb673;border-radius:12px;padding:14px;margin:12px 0}
+#teksPin{min-height:120px;font-size:11px}
+</style></head><body><main>
+<h1>Penjana PIN – Pek Tugasan 2027</h1>
+<p class="nota"><b>Alat ini berjalan sepenuhnya dalam pelayar di komputer anda.</b> Tiada data dihantar ke mana-mana dan tiada apa disimpan.
+Masukkan nombor IC (penuh atau 4 digit terakhir sahaja) bagi setiap guru. Alat ini hanya mengambil 4 digit terakhir, mencampurkannya dengan garam rawak,
+dan menghasilkan fail <code>pin.js</code> yang mengandungi kod hash SHA-256 sahaja. Muat naik fail itu ke folder <code>data/</code> dalam repo.
+Jangan muat naik alat ini bersama nombor IC.</p>
+<details><summary>Tampal senarai sekali gus (pilihan)</summary>
+<p style="font-size:13px">Satu guru satu baris: <code>bil, IC</code> atau <code>nama, IC</code> (bil ikut lajur "Bil Guru" dalam Sheet semakan).</p>
+<textarea id="tampal" placeholder="1, 700101-01-1234&#10;Te Hock Ling, 1234"></textarea>
+<div class="baris"><button type="button" id="btnTampal">Isi daripada senarai</button><span id="lapTampal"></span></div>
+</details>
+<table><thead><tr><th>Bil</th><th>Nama guru</th><th>IC / 4 digit terakhir</th></tr></thead><tbody id="badan"></tbody></table>
+<div class="baris"><label><input type="checkbox" id="demo"> Kekalkan pek demo (PIN 0000)</label></div>
+<div class="baris"><button type="button" id="btnJana">Jana pin.js</button><span id="kira"></span></div>
+<div id="kotakHasil"><b>Langkah terakhir:</b> tekan <b>Salin</b>, kemudian tampal (paste) dalam chat Claude dan hantar.
+<textarea id="teksPin" readonly></textarea>
+<div class="baris"><button type="button" id="btnSalin">Salin</button><span id="lapSalin"></span></div></div>
+<div id="hasil"></div>
+</main>
+<script>
+const GURU=[[1, "Normah binti Taib", "Pengetua"], [3, "Norhayati binti Mohd Salleh", "Penolong Kanan HEM"], [4, "Hj. Wan Ismail bin Wan Dagang", "Penolong Kanan Kokurikulum"], [5, "Letchumy a/p Subramaniam", "GKMP Bahasa"], [6, "Norazila binti Soib", "GKMP Sains Kemasyarakatan"], [7, "Kamarul Azlan bin Mohamad@Hussin", "GKMP Sains & Matematik"], [8, "Mohd Jamil bin Sidek", "GKMP Teknik & Vokasional"], [9, "Rushana binti Che Muda", "Guru Bimbingan & Kaunseling"], [10, "Safura binti Othman", "Guru Bimbingan & Kaunseling"], [11, "Abdul Rahman bin Ramlan", "Guru Bimbingan & Kaunseling"], [12, "Nur Syalimatul Azirah binti Kamarulzaman", "Guru Media"], [13, "Nurul Ainshah binti Awang Kechik", "Guru Data"], [14, "Anadia binti Othman", "Penyelaras PPKI"], [15, "Mohammad Asyraf bin Mat Din", "Guru Pendidikan Khas"], [16, "Ili Athirah binti Hashim Najib", "Guru Pendidikan Khas"], [17, "Nurul Ain binti Mohd Nor", "Guru Pendidikan Khas"], [18, "Aina Munirah binti Adhar@Rosli", "Guru Pendidikan Khas"], [19, "Siti Rahimah binti Mohamad Rusli", "Guru Pendidikan Khas"], [20, "Nur Zuraihan binti Mohd Zahir", "Guru Pendidikan Khas"], [21, "Te Hock Ling", "Guru Akademik"], [22, "Nor Azihan binti Abdullah", "Guru Akademik"], [23, "Azanorlaily binti Ahmad", "Guru Akademik"], [24, "Khoo Choon Chang", "Guru Akademik"], [25, "Wong Ay Jy", "Guru Akademik"], [26, "Norhafiza binti Abd Rahman", "Guru Akademik"], [27, "Mohd Noorizam bin Burham", "Guru Akademik"], [28, "Krishnaveni a/p Krishnan", "Guru Akademik"], [29, "Shaliza binti Sharom", "Guru Akademik"], [30, "Nora binti Abdullah", "Guru Akademik"], [31, "Norhaslina binti Hashim", "Guru Akademik"], [32, "Aslinza binti Zainuddin", "Guru Akademik"], [33, "Low Tsae Yun", "Guru Akademik"], [34, "Juliana binti Zainal Abidin", "Guru Akademik"], [35, "Marsitah binti Ismail", "Guru Akademik"], [36, "Nur Hidayah binti Mohd Radzi", "Guru Akademik"], [37, "Rajis bin Tugiman", "Guru Akademik"], [38, "Chong Chee Leong", "Guru Akademik"], [39, "Harliza binti Zainal", "Guru Akademik"], [40, "Majidah binti Khalid", "Guru Akademik"], [41, "Muhammad Noor Sulaimi bin Saidi", "Guru Akademik"], [42, "Siti Mariam binti Senin", "Guru Akademik"], [43, "Nor Abdiah binti Abd Aziz", "Guru Akademik"], [44, "Noor Izzati binti Hamzah", "Guru Akademik"], [45, "Nur Amira binti Ab Rahman", "Guru Akademik"], [46, "Mazlina binti Mohd Yunos", "Guru Akademik"], [47, "Fatimah Zahrah binti Kasmani", "Guru Akademik"], [48, "Mohd Hambali bin Yazid", "Guru Akademik"], [49, "Nur Diyana binti Che Mohd Ariff", "Guru Akademik"], [50, "Noraini binti Jusoh", "Guru Akademik"], [51, "Wan Mardiah binti Wan Salleh", "Guru Akademik"], [52, "Siti Maslihah binti Ariffin", "Guru Akademik"], [53, "Siti Nabilah binti Lok Keman", "Guru Akademik"], [54, "Siti Nur Syahirah binti Mohd Hafiz", "Guru Akademik"], [55, "Nur Yuszaini binti Ismail", "Guru Akademik"], [56, "Nor Salwany binti Jelen", "Guru Akademik"], [57, "Intan Zulaikha binti Bonasir", "Guru Akademik"], [58, "Siti Hawa binti Ngatenan", "Guru Akademik"], [59, "Siti Hawaliana binti Ibrahim", "Guru Akademik"], [60, "Nurfaqihah binti Che Jaros", "Guru Akademik"], [61, "Nurul Hafiza binti Ariff", "Guru Akademik"], [62, "Nadhrah binti Yahya", "Guru Akademik"], [63, "Muhammad Hisyamudin bin Abdul Kari", "Guru Akademik"], [64, "Miza Farhanah binti Abdul Razak", "Guru Akademik"], [65, "Nik Nurhaliza binti Mohd Zaini", "Guru Akademik"], [66, "Nur Syafiqah binti Shamsulbilad", "Guru Akademik"], [67, "Choong Ka Wei", "Guru Akademik"], [68, "Nur Atiqah Saida binti Mohd Sani", "Guru Akademik"], [69, "Nureen Najati binti Mohd Shukeri", "Guru Akademik"], [70, "Norman bin Nordin", "Guru Akademik"], [71, "Nurul Syazwanie binti Zakaria", "Guru Akademik"], [72, "Maizatul Fifi Akmal binti Ibrahim", "Guru Akademik"], [73, "Halimatulakmal binti Zakaria", "Guru Akademik"], [74, "Nor Hazliyanna Fitriah binti Mohd Azli", "Guru Akademik"]];
+  function sha256Js(str) { // sandaran jika crypto.subtle tiada
+    const m = new TextEncoder().encode(str), K = [], H = [];
+    let n = 2, c = 0;
+    const isP = x => { for (let i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; };
+    while (c < 64) { if (isP(n)) { if (c < 8) H[c] = (Math.pow(n, 1 / 2) * 2 ** 32) | 0; K[c] = (Math.pow(n, 1 / 3) * 2 ** 32) | 0; c++; } n++; }
+    const l = m.length, bl = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(bl); b.set(m); b[l] = 0x80;
+    const dv = new DataView(b.buffer); dv.setUint32(bl - 4, l * 8);
+    const w = new Int32Array(64), r = (x, y) => (x >>> y) | (x << (32 - y));
+    for (let o = 0; o < bl; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+      for (let i = 16; i < 64; i++) { const a = w[i - 15], d = w[i - 2]; w[i] = (w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(d, 17) ^ r(d, 19) ^ (d >>> 10))) | 0; }
+      let [A, B, C, E, F, G, Hh, I] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (I + (r(F, 6) ^ r(F, 11) ^ r(F, 25)) + ((F & G) ^ (~F & Hh)) + K[i] + w[i]) | 0;
+        const t2 = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0;
+        I = Hh; Hh = G; G = F; F = (E + t1) | 0; E = C; C = B; B = A; A = (t1 + t2) | 0;
+      }
+      [A, B, C, E, F, G, Hh, I].forEach((x, i) => H[i] = (H[i] + x) | 0);
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  async function sha256(str) {
+    try {
+      const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+    } catch (e) { return sha256Js(str); }
+  }
+
+
+async function sha256(s){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return sha256Js(s)}}
+const badan=document.getElementById('badan');
+GURU.forEach(([b,n,j])=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${b}</td><td>${n}<div class="j">${j}</div></td><td><input data-b="${b}" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="cth: 1234"></td>`;badan.appendChild(tr)});
+const inp=[...document.querySelectorAll('td input')];
+const empat=v=>{const d=v.replace(/\D/g,'');return d.length>=4?d.slice(-4):null};
+function semak(){let n=0;inp.forEach(i=>{const ok=empat(i.value);i.className=i.value?(ok?'ok':'salah'):'';if(ok)n++});document.getElementById('kira').textContent=n+' / '+GURU.length+' guru diisi'}
+inp.forEach(i=>i.addEventListener('input',semak));
+const norm=s=>s.toUpperCase().replace(/\b(CG|CIK|PN|EN|HJH|HJ|DR)\b\.?/g,'').replace(/[^A-Z]/g,'');
+document.getElementById('btnTampal').onclick=()=>{let ok=0,gagal=[];
+ document.getElementById('tampal').value.split(/\n/).forEach(l=>{if(!l.trim())return;const m=l.split(/[,;\t]/);if(m.length<2){gagal.push(l);return}
+  const kunci=m[0].trim(),ic=m.slice(1).join('').trim();let g=null;
+  if(/^\d+$/.test(kunci))g=GURU.find(x=>x[0]==+kunci);else{const k=norm(kunci);const c=GURU.filter(x=>norm(x[1]).startsWith(k)||k.startsWith(norm(x[1])));if(c.length===1)g=c[0]}
+  const el=g&&inp.find(i=>i.dataset.b==g[0]);if(el&&empat(ic)){el.value=ic;ok++}else gagal.push(l)});
+ semak();document.getElementById('lapTampal').textContent=ok+' diisi'+(gagal.length?'; tidak dipadankan: '+gagal.length+' baris':'');};
+document.getElementById('btnJana').onclick=async()=>{
+ const g=new Uint8Array(16);crypto.getRandomValues(g);const salt=[...g].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const map={},kongsi={};let n=0;
+ for(const i of inp){const p=empat(i.value);if(!p)continue;const h=await sha256(salt+':'+p);(map[h]=map[h]||[]).push(+i.dataset.b);n++;if(map[h].length>1)kongsi[h]=map[h]}
+ if(document.getElementById('demo').checked){const h=await sha256(salt+':0000');(map[h]=map[h]||[]).push(0)}
+ const isi='/* Hash PIN sahaja (SHA-256 + garam). Tiada nombor IC disimpan. Dijana '+new Date().toISOString().slice(0,10)+' */\nwindow.PEK_PIN='+JSON.stringify({v:1,salt,map})+';\n';
+ document.getElementById('teksPin').value=isi;document.getElementById('kotakHasil').style.display='block';
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([isi],{type:'text/javascript'}));a.download='pin.js';if(!/iPad|iPhone|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))a.click()}catch(e){}
+ document.getElementById('kotakHasil').scrollIntoView({behavior:'smooth'});
+ const k=Object.values(kongsi);
+ const h=document.getElementById('hasil');h.style.display='block';
+ h.textContent='Siap: '+n+' guru.\n'+(k.length?k.length+' kumpulan guru berkongsi 4 digit yang sama — app akan meminta mereka memilih nama:\n'+k.map(x=>' • '+x.map(b=>GURU.find(g=>g[0]==b)[1]).join(', ')).join('\n')+'\n':'')+
+ '\nNombor IC sudah dikosongkan daripada skrin dan tidak disimpan di mana-mana.';
+ inp.forEach(i=>{i.value='';i.className=''});semak();
+};
+document.getElementById('btnSalin').onclick=async()=>{const t=document.getElementById('teksPin');
+ try{await navigator.clipboard.writeText(t.value);document.getElementById('lapSalin').textContent='✓ Disalin. Sekarang tampal dalam chat Claude.'}
+ catch(e){t.focus();t.select();t.setSelectionRange(0,t.value.length);document.execCommand('copy');document.getElementById('lapSalin').textContent='✓ Disalin (jika tidak, tekan lama pada kotak dan pilih Select All → Copy).'}};
+semak();
+</script></body></html>
